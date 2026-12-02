@@ -164,7 +164,7 @@ ingame_play() {
   fi
   echo "--- close the screen with the pointer on the box"
   post_key 27
-  wait_line peek "peek screen closed screen=" 15 || true
+  wait_line peek "peek (close key|screen closed) screen=" 15 || true
 }
 
 ingame_check() {
@@ -178,7 +178,7 @@ ingame_check() {
   check peek "peek hover screen=[0-9]+ collection=[a-z]+ slot=[0-9]+" "hover: the event reaches the mod"
   check peek "peek hovertext contents_lines=0" "hovertext: contents lines hidden"
   info "attended rows" "the box preview, contents, counts, draw time and bundle pick are not checked in game: the pointer cannot be posted in the background"
-  check peek "peek screen closed screen=[0-9]+" "closing: screen closed after Escape"
+  check peek "peek (close key|screen closed) screen=[0-9]+" "closing: panel ends on Escape or at the screen close"
   for log in loader modmanager peek; do
     bad=$(count_lines "$log" "area withdrawn|needs @amml/modmanager")
     if [ "$bad" -eq 0 ]; then ok "no withdrawn or needs-modmanager line in the $log log"; else fail "$log log lines" "$bad withdrawn or needs-modmanager lines in the $log log"; fi

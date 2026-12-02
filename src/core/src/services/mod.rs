@@ -1,5 +1,6 @@
 pub mod bundle_name;
 pub mod bundle_selection;
+pub mod close_key;
 pub mod count_label;
 pub mod fill_bar;
 pub mod hover_tracker;
@@ -9,6 +10,7 @@ pub mod strip_layout;
 
 pub use bundle_name::BundleName;
 pub use bundle_selection::BundleSelection;
+pub use close_key::CloseKey;
 pub use count_label::CountLabel;
 pub use fill_bar::FillBar;
 pub use hover_tracker::HoverTracker;

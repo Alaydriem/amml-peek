@@ -107,8 +107,16 @@ impl PeekRig {
         self.game.raise_screen_render(SCREEN, VIEW, screen);
     }
 
+    pub fn render_on(&self, id: ScreenId, screen: &FakeScreen) {
+        self.game.raise_screen_render(id, VIEW, screen);
+    }
+
     pub fn shift(&self, down: bool) {
         self.game.real_key(0xA0, down);
+    }
+
+    pub fn key(&self, code: u16, down: bool) {
+        self.game.real_key(code, down);
     }
 
     // true when the log holds `line` (level, message and fields as the fake writes them)

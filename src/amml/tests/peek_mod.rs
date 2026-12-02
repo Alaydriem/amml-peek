@@ -206,6 +206,104 @@ fn the_screen_closing_ends_the_panel_and_is_logged() {
 }
 
 #[test]
+fn escape_ends_the_panel_before_the_screen_closes_and_is_logged_once() {
+    let rig = PeekRig::with_manager();
+    rig.hover(0);
+    rig.render(&chest());
+    assert_eq!(rig.game.live_item_draws(), 7);
+
+    rig.key(0x1B, true);
+    let before = rig.game.draws().len();
+    rig.render(&chest());
+
+    assert_eq!(rig.game.draws().len(), before);
+    assert!(rig.logged("info peek close key screen=7"));
+    assert_eq!(rig.game.pump_item_draws(), 0);
+    assert_eq!(rig.game.live_item_draws(), 0);
+    rig.render(&chest());
+    rig.game.raise_screen_closing(SCREEN);
+    assert_eq!(rig.logged_count("info peek close key"), 1);
+    assert!(!rig.logged("info peek screen closed screen=7"));
+}
+
+#[test]
+fn the_inventory_key_ends_the_panel() {
+    let rig = PeekRig::with_manager();
+    rig.hover(0);
+    rig.render(&chest());
+
+    rig.key(0x45, true);
+    let before = rig.game.draws().len();
+    rig.render(&chest());
+
+    assert_eq!(rig.game.draws().len(), before);
+    assert_eq!(rig.game.live_item_draws(), 0);
+}
+
+#[test]
+fn another_key_keeps_the_panel() {
+    let rig = PeekRig::with_manager();
+    rig.hover(0);
+    rig.render(&chest());
+
+    rig.key(0x41, true);
+    let before = rig.game.draws().len();
+    rig.render(&chest());
+
+    assert!(rig.game.draws().len() > before);
+    assert!(!rig.logged("info peek close key screen=7"));
+}
+
+#[test]
+fn a_hover_after_the_close_key_is_released_draws_the_panel_again() {
+    let rig = PeekRig::with_manager();
+    rig.hover(0);
+    rig.render(&chest());
+    rig.key(0x1B, true);
+    rig.render(&chest());
+    rig.key(0x1B, false);
+
+    rig.hover(0);
+    let before = rig.game.draws().len();
+    rig.render(&chest());
+
+    assert!(rig.game.draws().len() > before);
+}
+
+#[test]
+fn the_inventory_key_still_held_from_opening_the_screen_keeps_the_panel() {
+    let rig = PeekRig::with_manager();
+    rig.key(0x45, true);
+    rig.render(&chest());
+
+    rig.hover(0);
+    let before = rig.game.draws().len();
+    rig.render(&chest());
+    rig.render(&chest());
+
+    assert!(rig.game.draws().len() > before);
+    assert_eq!(rig.game.live_item_draws(), 7);
+    assert!(!rig.logged("info peek close key screen=7"));
+}
+
+#[test]
+fn escape_seen_on_another_screen_ends_the_panel_only_on_the_hovered_screen() {
+    let rig = PeekRig::with_manager();
+    rig.hover(0);
+    rig.render(&chest());
+
+    rig.key(0x1B, true);
+    rig.render_on(amml_api::ScreenId(8), &chest());
+    assert!(!rig.logged("info peek close key screen=8"));
+    assert_eq!(rig.game.live_item_draws(), 7);
+
+    let before = rig.game.draws().len();
+    rig.render(&chest());
+    assert_eq!(rig.game.draws().len(), before);
+    assert!(rig.logged("info peek close key screen=7"));
+}
+
+#[test]
 fn shift_and_wheel_pick_a_bundle_and_the_screen_does_not_scroll() {
     let rig = PeekRig::with_manager();
     rig.hover(0);
