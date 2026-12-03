@@ -131,11 +131,20 @@ impl PeekRuntime {
     }
 
     /// After the game drew one view: reads the events of the manager, then, when the view is a container screen with
-    /// the pointer over a shulker box, draws the panel.
-    pub fn on_render(&self, event: &ScreenRender) {
+    /// the pointer over a shulker box, draws the panel. A close key pressed while the panel shows ends it at once, so
+    /// it does not stay until the game frees the screen; `close_keys` gives whether a close key is held.
+    pub fn on_render(&self, event: &ScreenRender, close_keys: impl Fn() -> bool) {
         let mut state = self.lock();
         self.poll(&mut state);
         if !self.is_on() {
+            return;
+        }
+        let screen = event.screen().0;
+        if state.panel.close_key(screen, close_keys()) {
+            if state.hover_logged == Some(screen) {
+                state.hover_logged = None;
+                self.log.info("peek close key", &[("screen", &screen.to_string())]);
+            }
             return;
         }
         let (Some(view), Some(container), Some(draw)) = (event.view(), event.container_screen(), event.draw()) else {
@@ -143,7 +152,7 @@ impl PeekRuntime {
         };
         let (Some(pointer), Some(size)) = (view.pointer(), view.size()) else { return };
         let frame = ViewFrame {
-            screen: event.screen().0,
+            screen,
             pointer: Point { x: pointer.x, y: pointer.y },
             size: Point { x: size.width as f32, y: size.height as f32 },
         };

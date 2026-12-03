@@ -14,10 +14,10 @@ publish = false
 curia = "=0.2.2"
 hcl-rs = "=0.19.8"
 peek-core = { path = "src/core" }
-# AMML and the mod manager at release tag 26.63.8
-amm-client = { git = "https://github.com/Alaydriem/amml-modmanager.git", tag = "26.63.8", default-features = false }
-amm-core = { git = "https://github.com/Alaydriem/amml-modmanager.git", tag = "26.63.8" }
-amml-api = { git = "https://github.com/Alaydriem/amml.git", tag = "26.63.8" }
+# AMML and the mod manager at release tag 26.65.2
+amm-client = { git = "https://github.com/Alaydriem/amml-modmanager.git", tag = "26.65.2", default-features = false }
+amm-core = { git = "https://github.com/Alaydriem/amml-modmanager.git", tag = "26.65.2" }
+amml-api = { git = "https://github.com/Alaydriem/amml.git", tag = "26.65.2" }
 thiserror = "2.0.21"
 
 [workspace.lints.clippy]

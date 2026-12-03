@@ -1,6 +1,6 @@
 use std::fmt::Write;
 
-use peek_core::services::{BundleSelection, HoverTracker, StripLayout};
+use peek_core::services::{BundleSelection, CloseKey, HoverTracker, StripLayout};
 use peek_core::structs::{PreviewLayout, SlotCollection};
 
 use crate::services::{PreviewCache, PreviewRenderer, ScrollGate};
@@ -24,6 +24,7 @@ pub struct PreviewPanel<B: BoxSource> {
     hint: String,
     // the position the text in `hint` was written for
     hint_for: Option<(usize, usize)>,
+    close_key: CloseKey,
 }
 
 impl<B: BoxSource> PreviewPanel<B> {
@@ -43,6 +44,7 @@ impl<B: BoxSource> PreviewPanel<B> {
             scroll: false,
             hint: String::with_capacity(Self::HINT_CAPACITY),
             hint_for: None,
+            close_key: CloseKey::new(),
         }
     }
 
@@ -77,6 +79,18 @@ impl<B: BoxSource> PreviewPanel<B> {
         self.tracker.left(screen);
         self.drop_box();
         self.selection.reset(&[]);
+    }
+
+    /// One read of the close keys on a render of `screen`; `down` is whether one is held. A close key pressed while
+    /// the panel tracks a screen ends the panel at the next render of that screen, as `left` does. True when it ended.
+    pub fn close_key(&mut self, screen: u64, down: bool) -> bool {
+        let tracking = self.tracker.screen().is_some();
+        let on_tracked = self.tracker.current_for(screen).is_some();
+        if !self.close_key.step(down, tracking, on_tracked) {
+            return false;
+        }
+        self.left(screen);
+        true
     }
 
     /// Drops the items and keeps the hover: the next draw reads the box again.

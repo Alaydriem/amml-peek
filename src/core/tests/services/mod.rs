@@ -1,5 +1,6 @@
 mod bundle_name;
 mod bundle_selection;
+mod close_key;
 mod count_label;
 mod fill_bar;
 mod hover_tracker;
