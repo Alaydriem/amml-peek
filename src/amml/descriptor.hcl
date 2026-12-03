@@ -1,6 +1,6 @@
 namespace    = "alaydriem"
 name         = "peek"
 display_name = "Shulker Peek"
-version      = "26.63.8"
+version      = "26.65.2"
 author       = "Alaydriem"
 config_path  = "config.hcl"
